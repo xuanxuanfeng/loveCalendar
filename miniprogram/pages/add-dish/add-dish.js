@@ -22,21 +22,24 @@ Page({
     tags: [],
     tagInput: '',
     imageUrl: '',
-    submitting: false
+    submitting: false,
+    dishLoaded: true,
+    loadError: ''
   },
 
   onLoad(options) {
     if (options.id) {
-      this.setData({ isEdit: true, dishId: options.id })
+      this.setData({ isEdit: true, dishId: options.id, dishLoaded: false, loadError: '' })
       wx.setNavigationBarTitle({ title: '编辑菜品' })
       this.loadDish(options.id)
     }
   },
 
   async loadDish(id) {
+    this.setData({ dishLoaded: false, loadError: '' })
     try {
-      const res = await wx.cloud.database().collection('dishes').doc(id).get()
-      if (res.data) {
+      const res = await callCloud('getDishes', { dishId: id })
+      if (res && res.success && res.data && !Array.isArray(res.data) && res.data._id === id) {
         const dish = res.data
         const diffIdx = DIFFICULTY_OPTIONS.findIndex(d => d.value === dish.difficulty)
         this.setData({
@@ -47,11 +50,24 @@ Page({
           description: dish.description || '',
           ingredients: dish.ingredients || '',
           tags: dish.tags || [],
-          imageUrl: dish.imageUrl || ''
+          imageUrl: dish.imageUrl || '',
+          dishLoaded: true,
+          loadError: ''
         })
+      } else {
+        const msg = (res && res.error) || '加载菜品失败，请重试'
+        this.setData({ dishLoaded: false, loadError: msg })
+        wx.showToast({ title: msg, icon: 'none' })
       }
     } catch (err) {
       console.error('加载菜品失败:', err)
+      this.setData({ dishLoaded: false, loadError: '加载菜品失败，请检查网络后重试' })
+    }
+  },
+
+  retryLoadDish() {
+    if (this.data.dishId) {
+      this.loadDish(this.data.dishId)
     }
   },
 
@@ -111,7 +127,11 @@ Page({
   },
 
   async submitDish() {
-    const { name, category, description, ingredients, tags, imageUrl, estimatedTime, isEdit, dishId } = this.data
+    const { name, category, description, ingredients, tags, imageUrl, estimatedTime, isEdit, dishId, dishLoaded } = this.data
+    if (isEdit && !dishLoaded) {
+      wx.showToast({ title: '原菜品未加载成功，请先重试加载', icon: 'none' })
+      return
+    }
     if (!name.trim()) {
       wx.showToast({ title: '请输入菜品名称', icon: 'none' })
       return
@@ -131,24 +151,20 @@ Page({
 
     this.setData({ submitting: true })
     try {
-      wx.showLoading({ title: isEdit ? '保存中...' : '上架中...' })
       const cloudFn = isEdit ? 'updateDish' : 'createDish'
       if (isEdit) params.dishId = dishId
 
-      const res = await callCloud(cloudFn, params)
-      wx.hideLoading()
+      const res = await callCloud(cloudFn, params, { loadingText: isEdit ? '保存中...' : '上架中...' })
       this.setData({ submitting: false })
 
-      if (res.success) {
+      if (res && res.success) {
         wx.showToast({ title: isEdit ? '已保存' : '上架成功', icon: 'success' })
         setTimeout(() => wx.navigateBack(), 1000)
       } else {
-        wx.showToast({ title: res.error || '操作失败', icon: 'none' })
+        wx.showToast({ title: (res && res.error) || '操作失败', icon: 'none' })
       }
     } catch (err) {
-      wx.hideLoading()
       this.setData({ submitting: false })
-      wx.showToast({ title: '操作失败', icon: 'none' })
     }
   }
 })

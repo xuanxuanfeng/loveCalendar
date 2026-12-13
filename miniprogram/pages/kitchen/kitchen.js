@@ -1,5 +1,6 @@
 const { callCloud } = require('../../utils/cloud')
 const { getTodayStr } = require('../../utils/date')
+const { CLOUD_ENV } = require('../../utils/constants')
 
 const MEAL_TYPE_MAP = {
   breakfast: '早餐',
@@ -8,7 +9,7 @@ const MEAL_TYPE_MAP = {
   snack: '小吃'
 }
 
-const CACHE_KEY_DISHES = 'cache_my_dishes'
+const CACHE_KEY_DISHES = `cache_my_dishes_${CLOUD_ENV}`
 
 Page({
   data: {

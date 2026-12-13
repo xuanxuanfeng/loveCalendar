@@ -13,7 +13,10 @@ function prepareCloudFunctions(outputDir) {
     if (fs.existsSync(target)) throw new Error(`打包目录已存在：${target}`)
     fs.cpSync(path.join(sourceRoot, name), target, {
       recursive: true,
-      filter: file => path.basename(file) !== 'node_modules' && path.basename(file) !== 'shared'
+      filter: file => {
+        const base = path.basename(file)
+        return base !== 'node_modules' && base !== 'shared' && base !== 'package-lock.json'
+      }
     })
     const entry = path.join(target, 'index.js')
     const code = fs.readFileSync(entry, 'utf8')
@@ -23,8 +26,8 @@ function prepareCloudFunctions(outputDir) {
     }
   }
   fs.writeFileSync(path.join(root, 'cloudbaserc.json'), JSON.stringify({
-    envId: 'dev-5gu57acl6acc6a6b', functionRoot: '.',
-    functions: names.map(name => ({ name, runtime: 'Nodejs18.15', handler: 'index.main', installDependency: true }))
+    envId: 'dev-d6gkkyxmeaa67285b', functionRoot: '.',
+    functions: names.map(name => ({ name, runtime: 'Nodejs20.19', handler: 'index.main', installDependency: true }))
   }, null, 2))
   return { root, names }
 }

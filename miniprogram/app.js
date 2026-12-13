@@ -1,4 +1,6 @@
 // app.js
+const { CLOUD_ENV } = require('./utils/constants');
+
 App({
   onLaunch: function() {
     // 初始化云开发
@@ -6,7 +8,7 @@ App({
       console.error('请使用 2.2.3 或以上的基础库以使用云能力');
     } else {
       wx.cloud.init({
-        env: 'dev-5gu57acl6acc6a6b',
+        env: CLOUD_ENV,
         traceUser: true,
       });
     }

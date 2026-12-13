@@ -12,6 +12,24 @@
   color: #999;
 }
 
+.error-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.error-text {
+  color: #666;
+  font-size: 14px;
+}
+
+.retry-btn {
+  background: #FF6B81;
+  color: #fff;
+  border-radius: 16px;
+}
+
 .dish-hero {
   width: 100%;
   height: 240px;

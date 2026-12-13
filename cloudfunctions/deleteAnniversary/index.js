@@ -56,10 +56,11 @@ exports.main = async (event, context) => {
 
     // 删除纪念日
     const result = await db.collection('anniversaries').doc(anniversaryId).remove()
+    const removed = result.stats ? result.stats.removed : (result.deleted || result.removed || 0)
 
     return {
       success: true,
-      deleted: result.deleted > 0
+      deleted: removed > 0
     }
   } catch (error) {
     return {

@@ -5,9 +5,9 @@
 ## 技术栈
 
 - **前端**: 微信小程序原生（WXML + WXSS + JavaScript）
-- **后端**: 微信云开发（Cloud Functions / Cloud Database / Cloud Storage）
-- **云环境 ID**: `dev-5gu57acl6acc6a6b`
-- **Node.js**: 18.15（云函数运行时）
+- **后端**: 微信云开发（Cloud Functions / PG Document `pgdoc` / PG Storage）
+- **云环境 ID**: `dev-d6gkkyxmeaa67285b`
+- **Node.js**: 20.19（云函数运行时，`wx-server-sdk@5.0.1-beta.1`）
 
 ## 模块边界
 

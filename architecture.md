@@ -36,7 +36,7 @@
 
 ```
 app.onLaunch()
-  → wx.cloud.init({ env: 'dev-5gu57acl6acc6a6b' })
+  → wx.cloud.init({ env: 'dev-d6gkkyxmeaa67285b' })
   → callCloud('initUser')
   → 写入 globalData: { userId, openid, isNewUser, userReady: true }
   → 创建 userReadyPromise

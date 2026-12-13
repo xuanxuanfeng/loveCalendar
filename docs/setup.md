@@ -3,7 +3,7 @@
 ## 前置条件
 
 - [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)（稳定版）
-- Node.js >= 16（云函数运行时为 Node.js 18.15）
+- Node.js >= 20（云函数运行时为 Node.js 20.19）
 - Git
 
 ## 1. 克隆项目
@@ -18,7 +18,7 @@ cd loveCalendar
 1. 打开微信开发者工具，导入项目，选择 `miniprogram/` 目录
 2. 在 `project.config.json` 中确认 AppID（需替换为你自己的测试 AppID）
 3. 开通云开发：工具栏 → 云开发 → 开通（免费额度即可）
-4. 记录云环境 ID（默认：`dev-5gu57acl6acc6a6b`，需在 `miniprogram/utils/constants.js` 中同步修改）
+4. 记录云环境 ID（默认：`dev-d6gkkyxmeaa67285b`，`miniprogram/app.js` 与缓存键均自动引用 `miniprogram/utils/constants.js` 中的 `CLOUD_ENV`）
 
 ## 3. 云环境初始化
 
@@ -99,7 +99,7 @@ npm test
 | 名称长度 | 50 字 |
 | 评论长度 | 500 字 |
 | 倒数日上限 | 20 个 / 纪念日 |
-| 云环境 ID | `dev-5gu57acl6acc6a6b` |
+| 云环境 ID | `dev-d6gkkyxmeaa67285b` |
 
 ## 常见问题
 

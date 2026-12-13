@@ -6,9 +6,9 @@
 
 1. 安装微信开发者工具（稳定版）
 2. 克隆项目，导入 `miniprogram/` 目录
-3. 开通云开发，配置环境 ID `dev-5gu57acl6acc6a6b`
-4. 创建 8 个数据库集合，配置权限规则
-5. 部署全部 30 个云函数（Node.js 18.15）
+3. 开通云开发，配置环境 ID `dev-d6gkkyxmeaa67285b`
+4. 启用 PG Document（`pgdoc`）并创建 11 个集合（`ADMINONLY`），创建 `records`/`dishes`/`anniversary` 三个存储桶及 RLS 策略
+5. 部署全部 31 个云函数（Node.js 20.19）
 
 ## 常用命令
 

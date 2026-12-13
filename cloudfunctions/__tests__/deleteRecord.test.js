@@ -112,7 +112,7 @@ describe('deleteRecord', () => {
     expect(mockCloud.callFunction).not.toHaveBeenCalled()
   })
 
-  test('图片删除失败不影响主流程', async () => {
+  test('图片删除失败不影响主流程并汇总失败列表', async () => {
     const { main, mockCloud } = loadDeleteRecord()
     setOpenid(mockCloud, OWNER_OPENID)
     setupExistingRecord(mockCloud, { images: ['cloud://img1.png'] })
@@ -124,6 +124,33 @@ describe('deleteRecord', () => {
 
     expect(result.success).toBe(true)
     expect(result.deleted).toBe(true)
+    expect(result.failedImages).toHaveLength(1)
+    expect(result.failedImages[0].fileID).toBe('cloud://img1.png')
+  })
+
+  test('deleteFile 返回部分非零状态时记录失败项，超过50张分批删除时首批报错不阻断后续批次', async () => {
+    const { main, mockCloud } = loadDeleteRecord()
+    setOpenid(mockCloud, OWNER_OPENID)
+    const imgs = Array.from({ length: 52 }, (_, i) => `cloud://img-${i}.png`)
+    setupExistingRecord(mockCloud, { images: imgs })
+    mockCloud.deleteFile
+      .mockRejectedValueOnce(new Error('first batch failed'))
+      .mockResolvedValueOnce({
+        fileList: [
+          { fileID: 'cloud://img-50.png', status: 0, errMsg: 'ok' },
+          { fileID: 'cloud://img-51.png', status: -503003, errMsg: 'FILE_NOT_FOUND' }
+        ]
+      })
+
+    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const result = await main({ recordId: 'existing-record' }, {})
+    consoleSpy.mockRestore()
+
+    expect(mockCloud.deleteFile).toHaveBeenCalledTimes(2)
+    expect(result.success).toBe(true)
+    expect(result.deleted).toBe(true)
+    expect(result.failedImages).toHaveLength(51)
+    expect(result.failedImages[50]).toMatchObject({ fileID: 'cloud://img-51.png', status: -503003 })
   })
 
   test('无情侣关系时仅所有者可删除', async () => {

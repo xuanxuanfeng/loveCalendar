@@ -73,23 +73,41 @@ exports.main = async (event, context) => {
     await db.collection('recordVersions').where({ recordId }).remove()
     await db.collection('recordComments').where({ recordId }).remove()
 
-    // 如果记录包含图片，删除相关图片
+    // 如果记录包含图片，删除相关图片（逐批容错并检查逐文件结果）
+    const failedImages = []
     if (images.size > 0) {
-      try {
-        // 已在上方验证记录归属，直接清理，避免删除记录后 deleteImages 无法验证归属。
-        const fileList = [...images].filter(url => typeof url === 'string' && url.startsWith('cloud://'))
-        for (let i = 0; i < fileList.length; i += 50) {
-          await cloud.deleteFile({ fileList: fileList.slice(i, i + 50) })
+      // 已在上方验证记录归属，直接清理，避免删除记录后 deleteImages 无法验证归属。
+      const fileList = [...images].filter(url => typeof url === 'string' && url.startsWith('cloud://'))
+      for (let i = 0; i < fileList.length; i += 50) {
+        const batch = fileList.slice(i, i + 50)
+        try {
+          const deleteFileResult = await cloud.deleteFile({ fileList: batch })
+          const resultList = (deleteFileResult && Array.isArray(deleteFileResult.fileList)) ? deleteFileResult.fileList : []
+          for (const item of resultList) {
+            if (item && item.status !== 0) {
+              failedImages.push({ fileID: item.fileID, status: item.status, errMsg: item.errMsg })
+            }
+          }
+        } catch (imageDeleteError) {
+          console.error('删除图片批次失败:', imageDeleteError)
+          for (const fileID of batch) {
+            failedImages.push({ fileID, errMsg: imageDeleteError.message || '删除失败' })
+          }
         }
-      } catch (imageDeleteError) {
-        console.error('删除图片失败:', imageDeleteError)
+      }
+      if (failedImages.length > 0) {
+        console.error('部分图片删除失败:', failedImages)
       }
     }
 
-    return {
+    const response = {
       success: true,
       deleted: removed > 0
     }
+    if (failedImages.length > 0) {
+      response.failedImages = failedImages
+    }
+    return response
   } catch (error) {
     return {
       success: false,

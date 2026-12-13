@@ -1,5 +1,9 @@
 <!-- pages/add-dish/add-dish.wxml -->
 <view class="container">
+  <view wx:if="{{isEdit && loadError}}" class="form-section">
+    <text class="label">{{loadError}}</text>
+    <button class="submit-btn" bindtap="retryLoadDish">重新加载</button>
+  </view>
   <view class="form-section">
     <text class="label">菜品名称</text>
     <input class="input" placeholder="给这道菜取个名字" value="{{name}}" bindinput="onNameInput" maxlength="30" />
@@ -77,7 +81,7 @@
     </view>
   </view>
 
-  <button class="submit-btn" bindtap="submitDish" disabled="{{submitting}}">
+  <button class="submit-btn" bindtap="submitDish" disabled="{{submitting || (isEdit && !dishLoaded)}}">
     {{isEdit ? '保存修改' : '上架这道菜'}}
   </button>
 </view>

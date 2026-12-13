@@ -1,9 +1,10 @@
 // pages/index/index.js
 const { getTodayStr, formatDisplayDate, getFirstDayOfMonth, getLastDayOfMonth } = require('../../utils/date')
 const { calculateCountdown } = require('../../utils/countdown')
+const { CLOUD_ENV } = require('../../utils/constants')
 
-const CACHE_KEY_CALENDAR = 'cache_calendar'
-const CACHE_KEY_ANNIVERSARIES = 'cache_anniversaries'
+const CACHE_KEY_CALENDAR = `cache_calendar_${CLOUD_ENV}`
+const CACHE_KEY_ANNIVERSARIES = `cache_anniversaries_${CLOUD_ENV}`
 
 Page({
   data: {

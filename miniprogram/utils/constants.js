@@ -1,6 +1,6 @@
 // utils/constants.js - 全局常量
 
-const CLOUD_ENV = 'dev-5gu57acl6acc6a6b'
+const CLOUD_ENV = 'dev-d6gkkyxmeaa67285b'
 const MAX_IMAGES = 9
 const MAX_CONTENT_LENGTH = 1000
 const MAX_NAME_LENGTH = 50
